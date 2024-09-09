@@ -1,0 +1,14 @@
+{
+  "name": "ssl-etl-glue-job",
+  "version": "1.0.0",
+  "description": "Job etl con AWS Glue",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "serverless-glue": "^2.12.1"
+  }
+}

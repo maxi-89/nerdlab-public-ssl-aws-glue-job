@@ -1,0 +1,62 @@
+service: ssl-etl-glue-job
+
+org: sanit
+app: ssl-etl-glue
+useDotenv: true
+
+provider:
+  name: aws
+  region: us-east-1
+  stackTags:
+    product: datateam
+    env: dev
+    created-date: 2024-09-04
+    team: data
+    customer-impact: false
+    terraform: false
+
+package:
+  exclude:
+    - package-lock.json
+    - package.json
+    - node_modules/**
+    - .env
+
+plugins:
+  - serverless-glue
+
+Glue:
+  bucketDeploy: ${env:s3_bucket}
+  createBucket: true
+  createBucketConfig:
+    ACL: private
+  jobs:
+    - name: ${env:job_name}
+      Description: job de prueba
+      scriptPath: ${env:glue_script_python_file_name}
+      type: spark
+      glueVersion: python3-3.0
+      role: ${env:glue_iam}
+      MaxConcurrentRuns: 3
+      WorkerType: G.1X
+      NumberOfWorkers: 2
+      Timeout: 2880
+      MaxRetries: 2
+      SupportFiles:
+        - local_path: ${env:local_path}
+          s3_bucket: ${env:s3_bucket}
+          s3_prefix: ${env:s3_prefix_glue_script}
+          execute_upload: True
+      triggers:
+        - name: daily-trigger
+          Description: Daily trigger at 12:30 PM UTC
+          StartOnCreation: True
+          schedule: 30 12 * * ? * 
+          Tags:
+            trigger_tag_example_1: example1
+          actions:
+            - name: ${env:job_name}
+              args:
+                custom_arg_1: custom_value
+                custom_arg_2: other_custom_value
+              timeout: 30
